@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barberia Alevs — Barbearia Moderna</title>
+<meta name="description" content="Modelo de site para barbearia moderna: serviços e preços, fotos, localização, horários e agendamento direto pelo WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* =========================================================
+     TOKENS — paleta, tipografia e medidas base
+     ========================================================= */
+  :root{
+    --bg: #1B1512;
+    --bg-alt: #221A16;
+    --panel: #2A201A;
+    --ivory: #EDE6DA;
+    --ivory-muted: #B7A99A;
+    --red: #A63A31;
+    --blue: #2E4A63;
+    --brass: #C7973E;
+    --brass-light: #E0B563;
+    --whatsapp: #25D366;
+    --line: rgba(237,230,218,0.12);
+
+    --font-display: 'Big Shoulders Display', sans-serif;
+    --font-body: 'Archivo', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+
+    --container: 1180px;
+    --header-h: 84px;
+    --radius-sm: 3px;
+    --radius-md: 6px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ivory);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;max-width:100%;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;margin:0;padding:0;}
+  h1,h2,h3{font-family:var(--font-display);font-weight:800;line-height:0.98;margin:0;text-transform:uppercase;letter-spacing:0.01em;}
+  p{margin:0;}
+  section{scroll-margin-top:var(--header-h);}
+  .container{max-width:var(--container);margin:0 auto;padding:0 24px;}
+
+  :focus-visible{outline:2px solid var(--brass-light);outline-offset:3px;}
+  .no-scroll{overflow:hidden;}
+
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--brass-light);
+    margin:0 0 14px;
+  }
+
+  /* Botões */
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:14px 26px;
+    font-family:var(--font-body);font-weight:700;font-size:14.5px;
+    letter-spacing:0.03em;text-transform:uppercase;
+    border-radius:var(--radius-sm);
+    border:1.5px solid transparent;
+    cursor:pointer;transition:transform .15s ease, background .15s ease, border-color .15s ease;
+    white-space:nowrap;
+  }
+  .btn svg{width:18px;height:18px;flex-shrink:0;}
+  .btn:hover{transform:translateY(-2px);}
+  .btn--primary{background:var(--brass);color:#1B1512;}
+  .btn--primary:hover{background:var(--brass-light);}
+  .btn--outline{border-color:var(--ivory-muted);color:var(--ivory);}
+  .btn--outline:hover{border-color:var(--ivory);background:rgba(237,230,218,0.06);}
+  .btn--whatsapp{background:var(--whatsapp);color:#0d2a19;}
+  .btn--whatsapp:hover{background:#2fe077;}
+  .btn--block{width:100%;justify-content:center;}
+
+  /* =========================================================
+     CABEÇALHO
+     ========================================================= */
+  .site-header{
+    position:sticky;top:0;z-index:50;
+    height:var(--header-h);
+    display:flex;align-items:center;
+    background:rgba(27,21,18,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .header-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-pole{width:14px;height:38px;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.3);flex-shrink:0;
+    background:repeating-linear-gradient(-45deg, var(--red) 0 6px, var(--ivory) 6px 12px, var(--blue) 12px 18px, var(--ivory) 18px 24px);
+    background-size:200% 200%;
+    animation:pole-spin 1.6s linear infinite;
+  }
+  .brand-name{font-family:var(--font-display);font-weight:900;font-size:22px;letter-spacing:0.02em;text-transform:uppercase;}
+
+  .main-nav{display:flex;align-items:center;gap:30px;}
+  .main-nav a{font-size:14px;font-weight:600;letter-spacing:0.02em;color:var(--ivory-muted);transition:color .15s ease;}
+  .main-nav a:hover{color:var(--brass-light);}
+
+  .header-actions{display:flex;align-items:center;gap:14px;}
+  .btn--small{padding:10px 18px;font-size:12.5px;}
+  .nav-toggle{display:none;flex-direction:column;justify-content:center;gap:5px;width:38px;height:38px;background:none;border:none;cursor:pointer;padding:0;}
+  .nav-toggle span{display:block;height:2px;width:100%;background:var(--ivory);border-radius:2px;}
+
+  @media (max-width:860px){
+    .main-nav{
+      position:fixed;inset:var(--header-h) 0 0 0;
+      background:var(--bg);
+      flex-direction:column;justify-content:flex-start;
+      padding:40px 24px;gap:8px;
+      transform:translateX(100%);
+      transition:transform .25s ease;
+    }
+    .main-nav a{
+      font-family:var(--font-display);font-size:30px;font-weight:800;text-transform:uppercase;
+      color:var(--ivory);padding:14px 0;border-bottom:1px solid var(--line);width:100%;
+    }
+    .main-nav--open{transform:translateX(0);display:flex;}
+    .header-actions .btn--small span{display:none;}
+    .nav-toggle{display:flex;}
+  }
+
+  /* =========================================================
+     BARBER POLE — elemento assinatura, usado no herói e no divisor
+     ========================================================= */
+  @keyframes pole-spin{ from{background-position:0 0;} to{background-position:0 -48px;} }
+
+  .hero-pole{position:absolute;right:8%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;z-index:1;}
+  .hero-pole__cap{width:58px;height:22px;border-radius:8px;background:linear-gradient(180deg,var(--brass-light),var(--brass));box-shadow:0 3px 10px rgba(0,0,0,.4);}
+  .hero-pole__stripes{
+    width:44px;height:300px;border-radius:22px;margin:4px 0;
+    background:repeating-linear-gradient(-45deg, var(--red) 0 12px, var(--ivory) 12px 24px, var(--blue) 24px 36px, var(--ivory) 36px 48px);
+    background-size:200% 200%;
+    animation:pole-spin 1.6s linear infinite;
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.25), 0 10px 30px rgba(0,0,0,.35);
+  }
+  @media (max-width:960px){ .hero-pole{display:none;} }
+
+  .pole-divider{
+    height:9px;width:100%;
+    background:repeating-linear-gradient(-45deg, var(--red) 0 10px, var(--ivory) 10px 20px, var(--blue) 20px 30px, var(--ivory) 30px 40px);
+    background-size:200% 200%;
+    animation:pole-spin 2.4s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .brand-pole,.hero-pole__stripes,.pole-divider,.whatsapp-float__ring{animation:none !important;}
+  }
+
+  /* =========================================================
+     HERÓI
+     ========================================================= */
+  .hero{position:relative;overflow:hidden;padding:150px 0 110px;
+    background:
+      radial-gradient(ellipse at 80% 0%, rgba(199,151,62,0.10), transparent 55%),
+      radial-gradient(ellipse at 10% 100%, rgba(46,74,99,0.18), transparent 50%),
+      var(--bg);
+  }
+  .hero-inner{max-width:720px;position:relative;z-index:2;}
+  .hero-title{font-size:clamp(44px,7vw,84px);color:var(--ivory);margin-bottom:22px;}
+  .hero-subtitle{font-size:18px;color:var(--ivory-muted);max-width:520px;margin-bottom:38px;}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:16px;}
+
+  /* =========================================================
+     SOBRE
+     ========================================================= */
+  .about{padding:100px 0;}
+  .about-inner{display:grid;grid-template-columns:1.1fr 0.9fr;gap:70px;align-items:center;}
+  .about-text h2{font-size:clamp(32px,4vw,46px);margin-bottom:22px;}
+  .about-text > p{color:var(--ivory-muted);font-size:16.5px;max-width:520px;margin-bottom:36px;}
+  .about-text strong{color:var(--ivory);}
+
+  .about-features{display:flex;flex-direction:column;gap:20px;}
+  .feature{display:flex;align-items:flex-start;gap:16px;}
+  .feature svg{width:26px;height:26px;color:var(--brass-light);flex-shrink:0;margin-top:2px;}
+  .feature strong{display:block;font-size:15.5px;margin-bottom:3px;}
+  .feature span{color:var(--ivory-muted);font-size:14px;}
+
+  .placeholder-frame{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    border:1.5px dashed var(--line);border-radius:var(--radius-md);
+    background:var(--panel);
+    color:var(--ivory-muted);
+    text-align:center;padding:24px;
+  }
+  .placeholder-frame svg{width:34px;height:34px;color:var(--brass-light);}
+  .placeholder-frame span{font-family:var(--font-mono);font-size:12px;letter-spacing:0.04em;text-transform:uppercase;}
+  .about-photo{aspect-ratio:4/5;}
+
+  @media (max-width:860px){
+    .about-inner{grid-template-columns:1fr;gap:44px;}
+    .about-photo{order:-1;aspect-ratio:16/9;}
+  }
+
+  /* =========================================================
+     SERVIÇOS E PREÇOS
+     ========================================================= */
+  .services{padding:100px 0;background:var(--bg-alt);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .services h2{font-size:clamp(32px,4vw,46px);margin-bottom:44px;}
+
+  .price-list{display:grid;grid-template-columns:1fr 1fr;column-gap:60px;row-gap:6px;}
+  .price-list li{
+    display:flex;align-items:baseline;gap:8px;
+    padding:16px 0;border-bottom:1px solid var(--line);
+  }
+  .price-list__name{font-size:16.5px;font-weight:600;white-space:nowrap;}
+  .price-list__tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.06em;color:var(--bg);background:var(--brass-light);padding:3px 7px;border-radius:20px;margin-left:8px;text-transform:uppercase;}
+  .price-list__dots{flex:1;border-bottom:2px dotted var(--ivory-muted);opacity:0.4;transform:translateY(-5px);}
+  .price-list__value{font-family:var(--font-mono);font-weight:700;font-size:16px;color:var(--brass-light);white-space:nowrap;}
+
+  .price-note{margin-top:28px;color:var(--ivory-muted);font-size:13.5px;font-style:italic;}
+  .services-cta{margin-top:36px;}
+
+  @media (max-width:700px){ .price-list{grid-template-columns:1fr;} }
+
+  /* =========================================================
+     FOTOS
+     ========================================================= */
+  .gallery{padding:100px 0;}
+  .gallery h2{font-size:clamp(32px,4vw,46px);margin-bottom:44px;}
+  .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
+  .gallery-item{aspect-ratio:1/1;}
+  .gallery-item:nth-child(2n){transform:rotate(-1.2deg);}
+  .gallery-item:nth-child(3n){transform:rotate(1.4deg);}
+  .gallery-item:hover{transform:rotate(0deg) scale(1.02);transition:transform .2s ease;}
+
+  @media (max-width:760px){ .gallery-grid{grid-template-columns:repeat(2,1fr);gap:16px;} }
+
+  /* =========================================================
+     LOCALIZAÇÃO
+     ========================================================= */
+  .location{padding:100px 0;background:var(--bg-alt);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .location-inner{display:grid;grid-template-columns:0.85fr 1.15fr;gap:60px;align-items:stretch;}
+  .location h2{font-size:clamp(32px,4vw,46px);margin-bottom:20px;}
+  .address-block{display:flex;gap:14px;margin-bottom:28px;}
+  .address-block svg{width:24px;height:24px;color:var(--brass-light);flex-shrink:0;margin-top:2px;}
+  .address-block p{color:var(--ivory-muted);font-size:15.5px;}
+  .address-block strong{display:block;color:var(--ivory);font-size:16.5px;margin-bottom:4px;}
+
+  .map-frame{border-radius:var(--radius-md);overflow:hidden;border:1px solid var(--line);min-height:340px;}
+  .map-frame iframe{width:100%;height:100%;min-height:340px;filter:grayscale(1) invert(0.92) contrast(0.88);}
+
+  @media (max-width:860px){ .location-inner{grid-template-columns:1fr;} }
+
+  /* =========================================================
+     HORÁRIOS
+     ========================================================= */
+  .hours{padding:100px 0;}
+  .hours-header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:36px;}
+  .hours-header h2{font-size:clamp(32px,4vw,46px);}
+  .status-badge{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:0.06em;text-transform:uppercase;
+    padding:7px 14px;border-radius:20px;border:1.5px solid var(--ivory-muted);color:var(--ivory-muted);
+  }
+  .status-badge--aberto{border-color:var(--whatsapp);color:var(--whatsapp);}
+  .status-badge--fechado{border-color:var(--red);color:#d98a83;}
+
+  .hours-list{max-width:520px;}
+  .hours-list li{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 18px;border-bottom:1px solid var(--line);
+    font-size:15.5px;border-left:3px solid transparent;
+  }
+  .hours-list li span:first-child{font-weight:600;}
+  .hours-list li span:last-child{font-family:var(--font-mono);color:var(--ivory-muted);font-size:14px;}
+  .hours-list li.is-today{border-left-color:var(--brass);background:rgba(199,151,62,0.06);}
+  .hours-list li.is-today span:first-child{color:var(--brass-light);}
+  .hours-list li.is-closed span:last-child{color:#8a7c6d;}
+
+  /* =========================================================
+     INSTAGRAM
+     ========================================================= */
+  .instagram-section{padding:100px 0;background:var(--bg-alt);border-top:1px solid var(--line);}
+  .instagram-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+  .instagram-text h2{font-size:clamp(32px,4vw,46px);margin-bottom:14px;}
+  .instagram-handle{font-family:var(--font-mono);color:var(--brass-light);font-size:16px;margin-bottom:22px;display:block;}
+  .instagram-text > p{color:var(--ivory-muted);margin-bottom:28px;max-width:440px;}
+  .instagram-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .instagram-preview .placeholder-frame{aspect-ratio:1/1;padding:10px;}
+  .instagram-preview svg{width:22px;height:22px;}
+
+  @media (max-width:860px){ .instagram-inner{grid-template-columns:1fr;gap:36px;} }
+
+  /* =========================================================
+     RODAPÉ
+     ========================================================= */
+  .site-footer{padding:70px 0 30px;}
+  .footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:50px;padding-bottom:44px;border-bottom:1px solid var(--line);}
+  .footer-brand{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .footer-brand .brand-name{font-size:24px;}
+  .footer-col p{color:var(--ivory-muted);font-size:14.5px;line-height:1.7;max-width:300px;}
+  .footer-col h3{font-family:var(--font-mono);font-size:12px;letter-spacing:0.08em;color:var(--brass-light);text-transform:uppercase;margin-bottom:16px;font-weight:700;}
+  .footer-col ul{display:flex;flex-direction:column;gap:10px;}
+  .footer-col a{color:var(--ivory-muted);font-size:14.5px;transition:color .15s ease;}
+  .footer-col a:hover{color:var(--brass-light);}
+  .footer-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:26px;color:#8a7c6d;font-size:12.5px;font-family:var(--font-mono);}
+
+  @media (max-width:760px){ .footer-grid{grid-template-columns:1fr;gap:34px;} }
+
+  /* =========================================================
+     BOTÃO FLUTUANTE DE WHATSAPP
+     ========================================================= */
+  .whatsapp-float{
+    position:fixed;right:22px;bottom:22px;z-index:60;
+    width:58px;height:58px;border-radius:50%;
+    background:var(--whatsapp);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  }
+  .whatsapp-float svg{width:28px;height:28px;}
+  .whatsapp-float__ring{
+    position:absolute;inset:0;border-radius:50%;
+    box-shadow:0 0 0 0 rgba(37,211,102,0.55);
+    animation:wa-pulse 2.2s ease-out infinite;
+  }
+  @keyframes wa-pulse{
+    0%{box-shadow:0 0 0 0 rgba(37,211,102,0.55);}
+    100%{box-shadow:0 0 0 20px rgba(37,211,102,0);}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== CABEÇALHO ===================== -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#inicio" class="brand">
+      <span class="brand-pole" aria-hidden="true"></span>
+      <span class="brand-name" data-nome>Cortez Barbearia</span>
+    </a>
+
+    <nav class="main-nav" id="mainNav">
+      <a href="#sobre">Sobre</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#fotos">Fotos</a>
+      <a href="#localizacao">Localização</a>
+      <a href="#horarios">Horários</a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn--whatsapp btn--small" data-whatsapp-link data-msg="falar" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 3.3 6.5L4 20l1.2-3.5A7.96 7.96 0 0 1 4 12Z"/></svg>
+        <span>WhatsApp</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===================== HERÓI ===================== -->
+  <section id="inicio" class="hero">
+    <div class="hero-pole" aria-hidden="true">
+      <div class="hero-pole__cap"></div>
+      <div class="hero-pole__stripes"></div>
+      <div class="hero-pole__cap"></div>
+    </div>
+    <div class="container hero-inner">
+      <p class="eyebrow">Barbearia moderna · Curitiba</p>
+      <h1 class="hero-title">Onde o corte<br>vira ritual.</h1>
+      <p class="hero-subtitle">Cortes precisos, barba feita na navalha e atendimento marcado no seu tempo — sem fila, sem pressa. Só o clássico, do jeito certo.</p>
+      <div class="hero-actions">
+        <a class="btn btn--primary" data-whatsapp-link data-msg="agendar" target="_blank" rel="noopener">Agendar horário</a>
+        <a class="btn btn--outline" data-whatsapp-link data-msg="falar" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 3.3 6.5L4 20l1.2-3.5A7.96 7.96 0 0 1 4 12Z"/></svg>
+          Chamar no WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SOBRE A BARBEARIA ===================== -->
+  <section id="sobre" class="about">
+    <div class="container about-inner">
+      <div class="about-text">
+        <p class="eyebrow">Desde 2015</p>
+        <h2>Tradição de barbeiro,<br>atitude de hoje.</h2>
+        <p>Na <strong data-nome>Cortez Barbearia</strong> a gente une técnica clássica — navalha, tesoura e pente — com o que há de mais atual em cortes e cuidados masculinos. Cada atendimento é pensado pra você sair da cadeira com estilo, confiança e no seu horário.</p>
+
+        <div class="about-features">
+          <div class="feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><line x1="8.2" y1="7.6" x2="20" y2="18"/><line x1="8.2" y1="16.4" x2="20" y2="6"/></svg>
+            <div><strong>Barbeiros experientes</strong><span>Anos de navalha na mão</span></div>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 5 6.5 8.4 6.5 11.2A6.5 6.5 0 0 1 12 21a6.5 6.5 0 0 1-6.5-6.8C5.5 11.4 8 8 12 3Z"/></svg>
+            <div><strong>Produtos premium</strong><span>Cuidado de verdade, do início ao fim</span></div>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5"/><path d="M4 11h16v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Z"/><path d="M6 18v2M18 18v2"/></svg>
+            <div><strong>Ambiente descontraído</strong><span>Café, conversa e boa música</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-photo placeholder-frame">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg>
+        <span>Foto da fachada ou do salão</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="pole-divider" aria-hidden="true"></div>
+
+  <!-- ===================== SERVIÇOS E PREÇOS ===================== -->
+  <!-- Edite os itens e valores da lista abaixo -->
+  <section id="servicos" class="services">
+    <div class="container">
+      <p class="eyebrow">O cardápio da casa</p>
+      <h2>Serviços &amp; preços</h2>
+
+      <ul class="price-list">
+        <li><span class="price-list__name">Corte de cabelo</span><span class="price-list__dots"></span><span class="price-list__value">R$ 45</span></li>
+        <li><span class="price-list__name">Barba na navalha</span><span class="price-list__dots"></span><span class="price-list__value">R$ 35</span></li>
+        <li><span class="price-list__name">Corte + barba<span class="price-list__tag">Mais pedido</span></span><span class="price-list__dots"></span><span class="price-list__value">R$ 70</span></li>
+        <li><span class="price-list__name">Sobrancelha</span><span class="price-list__dots"></span><span class="price-list__value">R$ 15</span></li>
+        <li><span class="price-list__name">Pézinho / acabamento</span><span class="price-list__dots"></span><span class="price-list__value">R$ 20</span></li>
+        <li><span class="price-list__name">Corte infantil</span><span class="price-list__dots"></span><span class="price-list__value">R$ 35</span></li>
+        <li><span class="price-list__name">Coloração</span><span class="price-list__dots"></span><span class="price-list__value">R$ 60</span></li>
+        <li><span class="price-list__name">Hidratação capilar</span><span class="price-list__dots"></span><span class="price-list__value">R$ 40</span></li>
+      </ul>
+
+      <p class="price-note">*Valores de referência — confirme com o barbeiro no momento do agendamento.</p>
+      <div class="services-cta">
+        <a class="btn btn--outline" data-whatsapp-link data-msg="agendar" target="_blank" rel="noopener">Agendar horário</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FOTOS ===================== -->
+  <!-- Troque cada placeholder-frame por uma tag <img src="..."> com sua foto real -->
+  <section id="fotos" class="gallery">
+    <div class="container">
+      <p class="eyebrow">Bastidores</p>
+      <h2>Fotos</h2>
+      <div class="gallery-grid">
+        <div class="gallery-item placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Corte do dia</span></div>
+        <div class="gallery-item placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Ambiente da barbearia</span></div>
+        <div class="gallery-item placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Antes &amp; depois</span></div>
+        <div class="gallery-item placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Detalhes da navalha</span></div>
+        <div class="gallery-item placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Equipe</span></div>
+        <div class="gallery-item placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Cliente satisfeito</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LOCALIZAÇÃO ===================== -->
+  <!-- Atualize o endereço em data-endereco (2x) e a busca do mapa em CONFIG.enderecoBusca, lá no script -->
+  <section id="localizacao" class="location">
+    <div class="container location-inner">
+      <div class="location-text">
+        <p class="eyebrow">Nos encontre</p>
+        <h2>Onde estamos</h2>
+
+        <div class="address-block">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.4"/></svg>
+          <p><strong>Endereço</strong><span data-endereco>Rua das Flores, 123 — Batel, Curitiba - PR</span></p>
+        </div>
+        <div class="address-block">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          <p><strong>Referência</strong><span>Em frente à praça, próximo ao ponto de ônibus</span></p>
+        </div>
+
+        <a class="btn btn--primary" id="comoChegar" href="#" target="_blank" rel="noopener">
+          Como chegar
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <div class="map-frame">
+        <iframe id="mapaIframe" title="Mapa da barbearia" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HORÁRIOS ===================== -->
+  <!-- Edite os dias, horas e os atributos data-open/data-close (formato 24h, ex: 9 e 20) -->
+  <section id="horarios" class="hours">
+    <div class="container">
+      <p class="eyebrow">Funcionamento</p>
+      <div class="hours-header">
+        <h2>Horários</h2>
+        <span class="status-badge" id="statusHoje">—</span>
+      </div>
+
+      <ul class="hours-list">
+        <li data-hours-row data-day="1" class="is-closed"><span>Segunda-feira</span><span>Fechado</span></li>
+        <li data-hours-row data-day="2" data-open="9" data-close="20"><span>Terça-feira</span><span>09:00 – 20:00</span></li>
+        <li data-hours-row data-day="3" data-open="9" data-close="20"><span>Quarta-feira</span><span>09:00 – 20:00</span></li>
+        <li data-hours-row data-day="4" data-open="9" data-close="20"><span>Quinta-feira</span><span>09:00 – 20:00</span></li>
+        <li data-hours-row data-day="5" data-open="9" data-close="21"><span>Sexta-feira</span><span>09:00 – 21:00</span></li>
+        <li data-hours-row data-day="6" data-open="8" data-close="18"><span>Sábado</span><span>08:00 – 18:00</span></li>
+        <li data-hours-row data-day="0" class="is-closed"><span>Domingo</span><span>Fechado</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== INSTAGRAM ===================== -->
+  <section id="instagram" class="instagram-section">
+    <div class="container instagram-inner">
+      <div class="instagram-text">
+        <p class="eyebrow">Siga nos bastidores</p>
+        <h2>Instagram</h2>
+        <span class="instagram-handle" data-instagram-handle>@cortezbarbearia</span>
+        <p>Cortes finalizados, bastidores da barbearia e novidades da casa — tudo por lá, todos os dias.</p>
+        <a class="btn btn--outline" data-instagram-link target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="0.6" fill="currentColor" stroke="none"/></svg>
+          Seguir no Instagram
+        </a>
+      </div>
+      <div class="instagram-preview">
+        <div class="placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
+        <div class="placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
+        <div class="placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
+        <div class="placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
+        <div class="placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
+        <div class="placeholder-frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.2a1 1 0 0 0 .86-.5l.68-1.16A1 1 0 0 1 9.6 4h4.8a1 1 0 0 1 .86.5L16 5.66a1 1 0 0 0 .86.5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="13" r="3.4"/></svg></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================== RODAPÉ ===================== -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">
+          <span class="brand-pole" aria-hidden="true"></span>
+          <span class="brand-name" data-nome>Cortez Barbearia</span>
+        </div>
+        <p>Barbearia moderna com técnica clássica: corte, navalha e bom papo, do seu jeito e no seu horário.</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Navegue</h3>
+        <ul>
+          <li><a href="#sobre">Sobre a barbearia</a></li>
+          <li><a href="#servicos">Serviços e preços</a></li>
+          <li><a href="#fotos">Fotos</a></li>
+          <li><a href="#localizacao">Localização</a></li>
+          <li><a href="#horarios">Horários</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Contato</h3>
+        <ul>
+          <li><span data-endereco>Rua Edgard Vianna Rodbard, 61, Curitiba - PR</span></li>
+          <li><a data-whatsapp-link data-msg="falar" target="_blank" rel="noopener">Falar no WhatsApp</a></li>
+          <li><a data-instagram-link target="_blank" rel="noopener"><span data-instagram-handle>@barbearia.alvescwb</span> no Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 <span data-nome>Barberia Alves</span>. Todos os direitos reservados.</span>
+      <span>Site modelo — personalize à vontade.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== BOTÃO FLUTUANTE DE WHATSAPP ===================== -->
+<a class="whatsapp-float" data-whatsapp-link data-msg="falar" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+  <span class="whatsapp-float__ring" aria-hidden="true"></span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 1 3.3 6.5L4 20l1.2-3.5A7.96 7.96 0 0 1 4 12Z"/></svg>
+</a>
+
+<script>
+  /* =====================================================================
+     PERSONALIZE AQUI — troque os dados abaixo pelos da sua barbearia.
+     O site atualiza sozinho: nome, WhatsApp, Instagram, endereço e mapa.
+     ===================================================================== */
+  const CONFIG = {
+    nome: "Barbearia Alves",
+
+    // Número do WhatsApp: DDI + DDD + número, só dígitos (ex: 55 41 99999-9999)
+    whatsappNumero: "5541998929396",
+    msgAgendar: "Olá! Gostaria de agendar um horário na Barbearia Alves.",
+    msgFalar: "Olá! Vim pelo site da Barbearia Alves e queria tirar uma dúvida.",
+
+    instagramHandle: "@barbearia.alvescwb",
+    instagramUrl: "https://instagram.com/barbearia.alvescwb",
+
+    endereco: "Rua Edgard Vianna Rodbard, 61, Curitiba - PR",
+    enderecoBusca: "Rua Edgard Vianna Rodbard, 61 Curitiba PR"
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Nome da barbearia
+    document.title = `${CONFIG.nome} — Barbearia Alves`;
+    document.querySelectorAll('[data-nome]').forEach(el => el.textContent = CONFIG.nome);
+
+    // Links de WhatsApp (monta a URL wa.me com a mensagem certa)
+    document.querySelectorAll('[data-whatsapp-link]').forEach(el => {
+      const msg = el.dataset.msg === 'agendar' ? CONFIG.msgAgendar : CONFIG.msgFalar;
+      el.href = `https://wa.me/${CONFIG.whatsappNumero}?text=${encodeURIComponent(msg)}`;
+    });
+
+    // Instagram
+    document.querySelectorAll('[data-instagram-link]').forEach(el => el.href = CONFIG.instagramUrl);
+    document.querySelectorAll('[data-instagram-handle]').forEach(el => el.textContent = CONFIG.instagramHandle);
+
+    // Endereço, mapa e "como chegar"
+    document.querySelectorAll('[data-endereco]').forEach(el => el.textContent = CONFIG.endereco);
+    const mapaIframe = document.getElementById('mapaIframe');
+    if (mapaIframe) mapaIframe.src = `https://www.google.com/maps?q=${encodeURIComponent(CONFIG.enderecoBusca)}&output=embed`;
+    const comoChegar = document.getElementById('comoChegar');
+    if (comoChegar) comoChegar.href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(CONFIG.enderecoBusca)}`;
+
+    // Horários: destaca o dia de hoje e mostra se está aberto agora
+    const hojeIndex = new Date().getDay(); // 0 = domingo ... 6 = sábado
+    const agora = new Date();
+    const horaAtual = agora.getHours() + agora.getMinutes() / 60;
+    let statusHoje = { aberto: false, texto: 'Fechado agora' };
+
+    document.querySelectorAll('[data-hours-row]').forEach(row => {
+      const dia = Number(row.dataset.day);
+      if (dia === hojeIndex) {
+        row.classList.add('is-today');
+        const abre = row.dataset.open ? Number(row.dataset.open) : null;
+        const fecha = row.dataset.close ? Number(row.dataset.close) : null;
+        if (abre !== null && fecha !== null && horaAtual >= abre && horaAtual < fecha) {
+          statusHoje = { aberto: true, texto: 'Aberto agora' };
+        }
+      }
+    });
+
+    const badge = document.getElementById('statusHoje');
+    if (badge) {
+      badge.textContent = statusHoje.texto;
+      badge.classList.toggle('status-badge--aberto', statusHoje.aberto);
+      badge.classList.toggle('status-badge--fechado', !statusHoje.aberto);
+    }
+
+    // Menu mobile
+    const navToggle = document.getElementById('navToggle');
+    const mainNav = document.getElementById('mainNav');
+    if (navToggle && mainNav) {
+      navToggle.addEventListener('click', () => {
+        const isOpen = mainNav.classList.toggle('main-nav--open');
+        navToggle.setAttribute('aria-expanded', String(isOpen));
+        document.body.classList.toggle('no-scroll', isOpen);
+      });
+      mainNav.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mainNav.classList.remove('main-nav--open');
+          navToggle.setAttribute('aria-expanded', 'false');
+          document.body.classList.remove('no-scroll');
+        });
+      });
+    }
+  });
+</script>
+
+</body>
+</html>
